@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Gizli Romantik Tema */
+        body {
+            background: #050505;
+            background-image: radial-gradient(circle at 50% 50%, #1a1025 0%, #050505 100%);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .chat-area::-webkit-scrollbar { width: 4px; }
+        .chat-area::-webkit-scrollbar-track { background: transparent; }
+        .chat-area::-webkit-scrollbar-thumb { background: #3f2c5a; border-radius: 10px; }
+        
+        .msg-anim {
+            animation: floatUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes floatUp {
+            from { opacity: 0; transform: translateY(15px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        /* Kalp atışı animasyonu */
+        .heartbeat {
+            animation: beat 1.5s infinite;
+        }
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .glass-panel {
+            background: rgba(15, 10, 25, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between text-gray-200 overflow-hidden antialiased">
+
+    <!-- Kamufle Giriş Ekranı (Dışarıdan sıkıcı bir analiz aracı gibi durur) -->
+    <div id="auth-panel" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050505]">
+        <div class="glass-panel p-10 rounded-2xl w-full max-w-sm text-center shadow-2xl">
+            <div class="w-16 h-16 bg-gray-900 rounded-xl flex items-center justify-center mx-auto mb-6 border border-gray-800">
+                <i class="fa-solid fa-chart-network text-2xl text-gray-500"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-2 text-gray-300 tracking-widest">SİSTEM GİRİŞİ</h2>
+            <div class="space-y-4 mt-8">
+                <input type="text" id="user-node" placeholder="Kimlik Doğrulama..." class="w-full bg-black bg-opacity-50 border border-gray-800 rounded-xl px-4 py-3 text-gray-300 placeholder-gray-600 focus:outline-none focus:border-purple-900 transition-all text-center text-sm tracking-widest">
+                <button id="entry-action" class="w-full bg-gray-900 hover:bg-gray-800 text-gray-400 font-bold py-3 rounded-xl transition-all border border-gray-800 tracking-widest text-xs">BAĞLAN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gerçek Arayüz (Romantik ve Şık) -->
+    <header class="glass-panel px-6 py-4 flex items-center justify-between z-10">
+        <div class="flex items-center space-x-3">
+            <div class="relative flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-tr from-pink-900 to-purple-900 border border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.2)]">
+                <i class="fa-solid fa-heart text-pink-400 text-sm heartbeat"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-gray-200 tracking-wide">Bizim Alanımız ✨</h1>
+                <p id="active-profile" class="text-[10px] text-pink-400/70 tracking-wider">Bağlı</p>
+            </div>
+        </div>
+        <button id="exit-action" class="text-gray-600 hover:text-pink-500 transition-colors">
+            <i class="fa-solid fa-lock text-sm"></i>
+        </button>
+    </header>
+
+    <!-- Mesajlaşma Akışı -->
+    <main id="chat-stream" class="flex-1 overflow-y-auto p-4 space-y-4 chat-area relative">
+        <!-- Mesajlar buraya düşecek -->
+    </main>
+
+    <!-- Romantik Emoji İstasyonu -->
+    <div id="emoji-station" class="hidden glass-panel p-3 mx-4 rounded-xl flex flex-wrap gap-2 justify-center shadow-2xl msg-anim border border-pink-900/30">
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">❤️</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">💕</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">🥺</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">✨</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">🌸</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">🦋</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">🪐</button>
+        <button class="emoji-node text-2xl hover:scale-110 transition-transform">🧸</button>
+    </div>
+
+    <!-- Alt Input Alanı -->
+    <footer class="p-4 glass-panel border-t border-white/5">
+        <div class="flex items-center space-x-2">
+            <button id="emoji-trigger" class="p-3 text-gray-400 hover:text-pink-400 transition-colors rounded-xl hover:bg-white/5">
+                <i class="fa-solid fa-face-smile text-lg"></i>
+            </button>
+            <div class="flex-1 relative flex items-center">
+                <input type="text" id="stream-input" placeholder="O'na bir şeyler yaz..." class="w-full bg-black/40 border border-white/10 rounded-2xl pl-4 pr-12 py-3 text-gray-200 placeholder-gray-600 focus:outline-none focus:border-pink-900/50 transition-all text-sm font-medium">
+                <button id="dispatch-action" class="absolute right-2 w-8 h-8 bg-gradient-to-r from-pink-700 to-purple-800 hover:from-pink-600 hover:to-purple-700 text-white rounded-xl transition-all flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Görseldeki URL tam olarak buraya entegre edildi!
+        const coreConfig = {
+            apiKey: "AIzaSyAs39o1o6-RlwzKodWxqaZ8qy76hmBxbLk",
+            authDomain: "notdefteri-e6e40.firebaseapp.com",
+            projectId: "notdefteri-e6e40",
+            storageBucket: "notdefteri-e6e40.firebasestorage.app",
+            messagingSenderId: "799096372101",
+            appId: "1:799096372101:web:9714d0addbf522401ba2ec",
+            databaseURL: "https://notdefteri-e6e40-default-rtdb.europe-west1.firebasedatabase.app/"
+        };
+
+        const coreApp = initializeApp(coreConfig);
+        const coreDb = getDatabase(coreApp);
+        const networkRef = ref(coreDb, 'love_stream');
+
+        let localUser = localStorage.getItem('node_session_user') || '';
+
+        // DOM Elementleri
+        const authPanel = document.getElementById('auth-panel');
+        const userNode = document.getElementById('user-node');
+        const entryAction = document.getElementById('entry-action');
+        const chatStream = document.getElementById('chat-stream');
+        const streamInput = document.getElementById('stream-input');
+        const dispatchAction = document.getElementById('dispatch-action');
+        const exitAction = document.getElementById('exit-action');
+        const activeProfile = document.getElementById('active-profile');
+        const emojiTrigger = document.getElementById('emoji-trigger');
+        const emojiStation = document.getElementById('emoji-station');
+
+        // BİLDİRİM SİSTEMİ - Sekme başlığı yanıp sönmesi için
+        let originalTitle = document.title;
+        let isTabActive = true;
+        let blinkInterval;
+
+        window.addEventListener('focus', () => {
+            isTabActive = true;
+            clearInterval(blinkInterval);
+            document.title = originalTitle;
+        });
+
+        window.addEventListener('blur', () => {
+            isTabActive = false;
+        });
+
+        function triggerNotification() {
+            if (!isTabActive) {
+                clearInterval(blinkInterval);
+                let isShowingAlert = false;
+                blinkInterval = setInterval(() => {
+                    document.title = isShowingAlert ? "✨ Yeni Mesaj ❤️" : originalTitle;
+                    isShowingAlert = !isShowingAlert;
+                }, 1000);
+            }
+        }
+
+        // Giriş Kontrolü
+        if (localUser) {
+            authPanel.classList.add('hidden');
+            activeProfile.textContent = localUser;
+        }
+
+        entryAction.addEventListener('click', () => {
+            const parsedName = userNode.value.trim();
+            if (parsedName) {
+                localUser = parsedName;
+                localStorage.setItem('node_session_user', parsedName);
+                authPanel.classList.add('hidden');
+                activeProfile.textContent = parsedName;
+            }
+        });
+
+        // Mesaj Gönderme
+        function commitMessage() {
+            const messagePayload = streamInput.value.trim();
+            if (messagePayload && localUser) {
+                push(networkRef, {
+                    account: localUser,
+                    payload: messagePayload,
+                    stamp: Date.now()
+                });
+                streamInput.value = '';
+                emojiStation.classList.add('hidden');
+            }
+        }
+
+        dispatchAction.addEventListener('click', commitMessage);
+        streamInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') commitMessage();
+        });
+
+        // Çıkış (Kamufle için kilitleme)
+        exitAction.addEventListener('click', () => {
+            authPanel.classList.remove('hidden');
+        });
+
+        // Emoji Paneli
+        emojiTrigger.addEventListener('click', () => {
+            emojiStation.classList.contains('hidden') ? emojiStation.classList.remove('hidden') : emojiStation.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.emoji-node').forEach(node => {
+            node.addEventListener('click', () => {
+                streamInput.value += node.textContent;
+                streamInput.focus();
+            });
+        });
+
+        // Mesajları Dinleme ve Ekrana Basma
+        let isFirstLoad = true;
+        
+        onChildAdded(networkRef, (snapshot) => {
+            const incoming = snapshot.val();
+            const identityMatch = incoming.account === localUser;
+            
+            const formattedTime = new Date(incoming.stamp).toLocaleTimeString('tr-TR', {
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const elementRow = document.createElement('div');
+            elementRow.className = `flex flex-col ${identityMatch ? 'items-end' : 'items-start'} msg-anim w-full`;
+
+            // Tasarım mantığı: Kendi mesajların pembe gradyan, onun mesajları koyu morumsu transparan
+            elementRow.innerHTML = `
+                <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm font-medium tracking-wide leading-relaxed relative ${
+                    identityMatch 
+                    ? 'bg-gradient-to-br from-pink-800/80 to-purple-900/80 text-white rounded-br-none border border-pink-500/20' 
+                    : 'bg-[#150f1f] text-gray-200 rounded-bl-none border border-purple-500/20 shadow-[0_0_10px_rgba(168,85,247,0.05)]'
+                }">
+                    ${incoming.payload}
+                </div>
+                <span class="text-[10px] text-gray-600 mt-1 px-1">${formattedTime}</span>
+            `;
+
+            chatStream.appendChild(elementRow);
+            chatStream.scrollTop = chatStream.scrollHeight;
+
+            // Kendi mesajımız değilse ve sayfa yeni yüklenmiyorsa bildirim tetikle
+            if (!identityMatch && !isFirstLoad) {
+                triggerNotification();
+            }
+        });
+
+        // İlk yükleme mesajlarında bildirim çalmaması için ufak bir bekleme süresi
+        setTimeout(() => { isFirstLoad = false; }, 2000);
+    </script>
+</body>
+</html>
